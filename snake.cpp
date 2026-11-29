@@ -1,8 +1,30 @@
+/*
+ * Файл: snake.cpp
+ * Назначение: Реализация интерфейса командной строки (CLI) для игры "Змейка".
+ * Содержит функции отрисовки игрового поля, обработки пользовательского ввода,
+ * вывода результатов и запуска демонстрационного режима.
+ * 
+ * Ответственный за терминальный интерфейс: Никита Лецких.
+ */
+
 #include "events.hpp"
 
 #include <iostream>
 #include <string>
 
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#endif
+
+/**
+ * Функция отрисовки игрового поля в консоли.
+ * Формирует двумерный массив символов на основе текущего состояния игры,
+ * расставляет препятствия, еду и саму змейку, после чего выводит всё в stdout.
+ * 
+ * @param game Ссылка на объект игры (содержит змейку, еду и счёт)
+ * @param events Ссылка на объект событий (содержит камни и золотые яблоки)
+ */
 void draw(const SnakeGame& game, const Events& events) {
     std::vector<std::string> field(SnakeGame::height, std::string(SnakeGame::width, '.'));
     for (Point rock : events.obstacles()) {
@@ -20,18 +42,25 @@ void draw(const SnakeGame& game, const Events& events) {
     const Point head = game.snake.front();
     field[head.y][head.x] = 'O';
 
-    std::cout << "\nSNAKE WITH EVENTS   Score: " << game.score << "   Turn: " << game.turn << '\n';
+    std::cout << "\nЗМЕЙКА С СОБЫТИЯМИ   Счёт: " << game.score << "   Ход: " << game.turn << '\n';
     std::cout << '+' << std::string(SnakeGame::width, '-') << "+\n";
     for (const auto& row : field) {
         std::cout << '|' << row << "|\n";
     }
     std::cout << '+' << std::string(SnakeGame::width, '-') << "+\n";
     if (events.kind() != Events::Kind::none) {
-        std::cout << (events.kind() == Events::Kind::gold ? "Gold apple (*)" : "Falling rocks (X)")
-                  << " | turns left: " << events.remaining(game.turn) << '\n';
+        std::cout << (events.kind() == Events::Kind::gold ? "Золотое яблоко (*)" : "Камнепад (X)")
+                  << " | Осталось ходов: " << events.remaining(game.turn) << '\n';
     }
 }
 
+/**
+ * Обрабатывает ввод пользователя с клавиатуры.
+ * Принимает строку (команду) и текущее направление.
+ * Если введена одна из клавиш W/A/S/D (в любом регистре), возвращает новое направление.
+ * Если введена пустая строка, сохраняет текущее направление.
+ * В случае некорректного ввода возвращает std::nullopt.
+ */
 std::optional<Direction> readDirection(const std::string& command, Direction current) {
     if (command.empty()) {
         return current;
@@ -48,16 +77,27 @@ std::optional<Direction> readDirection(const std::string& command, Direction cur
     }
 }
 
+/**
+ * Выводит сообщение о завершении игры в зависимости от состояния.
+ * Обрабатывает такие состояния, как столкновение со стеной, телом или камнем,
+ * а также ситуацию с победой.
+ */
 void showResult(const SnakeGame& game) {
     switch (game.state) {
-        case State::wall: std::cout << "Game over: you hit the wall.\n"; break;
-        case State::body: std::cout << "Game over: you hit your body.\n"; break;
-        case State::rock: std::cout << "Game over: you hit a rock.\n"; break;
-        case State::won: std::cout << "You win: the board is full!\n"; break;
+        case State::wall: std::cout << "Игра окончена. Змейка врезалась в стену.\n"; break;
+        case State::body: std::cout << "Игра окончена. Змейка врезалась в своё тело.\n"; break;
+        case State::rock: std::cout << "Игра окончена. Змейка врезалась в камень.\n"; break;
+        case State::won: std::cout << "Победа! Змейка заняла всё поле.\n"; break;
         case State::playing: break;
     }
 }
 
+/**
+ * Запускает демонстрационный режим игры (флаг --demo).
+ * Выполняет заранее заданную последовательность ходов змейки,
+ * периодически вызывая функцию draw() для наглядного показа игрового процесса.
+ * Используется для проверки работоспособности или на защите проекта.
+ */
 void demo() {
     SnakeGame game(7);
     Events events;
@@ -75,18 +115,26 @@ void demo() {
     }
 }
 
-int main(int argc, char* argv[]) {
+/**
+ * Основная точка входа в игровой цикл (без учета парсинга аргументов командной строки).
+ * Здесь происходит инициализация игры, обработка ввода пользователя,
+ * проверка условий завершения и запрос на перезапуск при проигрыше.
+ * 
+ * @return int Код возврата (0 при успешном завершении)
+ */
+int runGame(int argc, char* argv[]) {
     if (argc == 2 && std::string(argv[1]) == "--demo") {
         demo();
         return 0;
     }
     if (argc != 1) {
-        std::cerr << "Usage: snake [--demo]\n";
+        std::cerr << "Запуск: snake [--demo]\n";
         return 1;
     }
 
-    std::cout << "W/A/S/D + Enter: move | Enter: straight | Q: quit\n"
-              << "@: food (+10, grows) | *: gold (+30) | X: rock\n";
+    std::cout << "W/A/S/D + Enter — сделать ход, Enter без буквы — прямо, Q — выйти.\n"
+              << "Команды вводятся латиницей.\n"
+              << "@ — еда (+10 очков и рост), * — золотое яблоко (+30 очков), X — камень.\n";
     while (true) {
         SnakeGame game;
         Events events;
@@ -94,22 +142,43 @@ int main(int argc, char* argv[]) {
         std::string command;
 
         while (game.state == State::playing) {
-            std::cout << "Move > ";
+            std::cout << "Ваш ход > ";
             if (!std::getline(std::cin, command) || command == "q" || command == "Q") {
                 return 0;
             }
             const auto direction = readDirection(command, game.direction);
             if (!direction) {
-                std::cout << "Use W, A, S, D, Enter or Q.\n";
+                std::cout << "Введите W, A, S, D или Q латиницей. Enter без буквы — ход прямо.\n";
                 continue;
             }
             events.play(game, *direction);
             draw(game, events);
         }
         showResult(game);
-        std::cout << "Final score: " << game.score << " | R: restart | other key: exit > ";
+        std::cout << "Итоговый счёт: " << game.score << ". R — начать заново, другой ввод — выйти > ";
         if (!std::getline(std::cin, command) || (command != "r" && command != "R")) {
             return 0;
         }
     }
+}
+
+int main(int argc, char* argv[]) {
+#ifdef _WIN32
+    // Печатаем русский текст в UTF-8 и возвращаем настройку консоли после игры.
+    const unsigned previousCodePage = GetConsoleOutputCP();
+    const bool changedCodePage = previousCodePage != 0 && previousCodePage != CP_UTF8
+        && SetConsoleOutputCP(CP_UTF8);
+#endif
+
+    const int result = runGame(argc, argv);
+
+#ifdef _WIN32
+    if (changedCodePage) {
+        std::cout.flush();
+        std::cerr.flush();
+        SetConsoleOutputCP(previousCodePage);
+    }
+#endif
+
+    return result;
 }
