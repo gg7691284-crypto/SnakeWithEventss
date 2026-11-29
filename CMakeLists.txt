@@ -3,6 +3,9 @@ project(SnakeWithEvents LANGUAGES CXX)
 
 add_executable(snake snake.cpp)
 target_compile_features(snake PRIVATE cxx_std_17)
+if(MSVC)
+    target_compile_options(snake PRIVATE /utf-8)
+endif()
 
 include(CTest)
 if(BUILD_TESTING)

@@ -28,7 +28,7 @@ c++ -std=c++17 -Wall -Wextra snake.cpp -o snake
 
 ## Правила
 
-- Введите `W`, `A`, `S` или `D` и нажмите Enter. Пустой Enter продолжает движение прямо. Разворот на 180° игнорируется.
+- Введите `W`, `A`, `S` или `D` латиницей и нажмите Enter. Пустой Enter продолжает движение прямо. Разворот на 180° игнорируется.
 - Еда `@` даёт **10 очков** и удлиняет змейку. Столкновение со стеной, собственным телом или камнем завершает раунд. Если змейка занимает всё поле, это победа.
 - `Q` завершает игру. После проигрыша или победы `R` начинает новый раунд.
 
@@ -65,8 +65,8 @@ c++ -std=c++17 -Wall -Wextra snake.cpp -o snake
 | 22 ноября | Появился [первый прототип змейки](https://github.com/gg7691284-crypto/SnakeWithEventss/commit/6e17f67). |
 | 25 ноября | В игру добавили [события, управление и тесты](https://github.com/gg7691284-crypto/SnakeWithEventss/compare/6e17f67...424ad95). |
 | 28 ноября | [Упростили движение и уточнили запуск](https://github.com/gg7691284-crypto/SnakeWithEventss/commit/c83933b). Таймер золотого яблока теперь исчезает сразу после сбора. |
+| 28 ноября | [Упростили движение и уточнили запуск](https://github.com/gg7691284-crypto/SnakeWithEventss/commit/c83933b), исправили таймер яблока и перевели интерфейс на русский. |
 | 29 ноября | Добавлена подробная [документация к функциям интерфейса](https://github.com/gg7691284-crypto/SnakeWithEventss/blob/terminal-ui/snake.cpp). |
-
 ## Презентация для защиты
 
-[Скачать HTML-презентацию](https://raw.githubusercontent.com/gg7691284-crypto/SnakeWithEventss/main/docs/SnakeWithEvents.html). Сохраните файл и откройте его в браузере. Стрелки листают слайды. Кнопка «Заметки» показывает подсказки выступающим.
+[Скачать презентацию PowerPoint (.pptx)](https://raw.githubusercontent.com/gg7691284-crypto/SnakeWithEventss/main/docs/SnakeWithEvents_Defense.pptx). Файл открывается в PowerPoint и подходит для показа без интернета.
