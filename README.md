@@ -68,7 +68,3 @@ c++ -std=c++17 -Wall -Wextra snake.cpp -o snake
 | 25 ноября | В игру добавили [события, управление и тесты](https://github.com/gg7691284-crypto/SnakeWithEventss/compare/6e17f67...424ad95). |
 | 28 ноября | [Упростили движение и уточнили запуск](https://github.com/gg7691284-crypto/SnakeWithEventss/commit/c83933b), исправили таймер яблока и перевели интерфейс на русский. |
 | 30 ноября | Добавили [пояснения к функциям интерфейса](https://github.com/gg7691284-crypto/SnakeWithEventss/commit/3591b34). |
-
-## Презентация для защиты
-
-[Скачать презентацию PowerPoint (.pptx)] (./docs/SnakeWithEvents (1).pptx). 
