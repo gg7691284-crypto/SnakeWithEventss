@@ -71,4 +71,4 @@ c++ -std=c++17 -Wall -Wextra snake.cpp -o snake
 
 ## Презентация для защиты
 
-[Скачать презентацию PowerPoint (.pptx)](./SnakeWithEvents (1).pptx). 
+[Скачать презентацию PowerPoint (.pptx)]((./docs/SnakeWithEvents (1).pptx). 
